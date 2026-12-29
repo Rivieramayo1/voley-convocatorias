@@ -1,0 +1,25 @@
+{
+  "name": "VoleyRadar MX — Convocatorias de Voleibol",
+  "short_name": "VoleyRadar",
+  "description": "Radar personal de torneos abiertos, copas y relámpago de voleibol varonil en Jalisco y México.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#1d4ed8",
+  "lang": "es-MX",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

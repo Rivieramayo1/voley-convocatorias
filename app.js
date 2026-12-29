@@ -2,6 +2,7 @@ const SAVED_KEY = 'voleyradar_saved_v1';
 
 let data = { updatedAt: '', tournaments: [], monitoredSources: [] };
 let activeCat = 'sub_2008';
+let activeType = 'open';
 let activeRegion = 'all';
 let activeSource = 'all';
 let searchTerm = '';
@@ -14,6 +15,28 @@ function esc(s) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function todayIso() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function isActiveTournament(t) {
+  if (!t) return false;
+  if (t.ongoingPortal) return true;
+  if (t.eventEndIso && String(t.eventEndIso) < todayIso()) return false;
+  return true;
+}
+
+function matchesType(t, typeFilter) {
+  const open = t.openToPublic !== false && t.tournamentType !== 'selectivo';
+  if (typeFilter === 'open') return open;
+  if (typeFilter === 'selectivo') return !open;
+  return t.tournamentType === typeFilter;
 }
 
 function showToast(msg) {
@@ -78,6 +101,7 @@ function formatDate(iso) {
 function formatWhatsApp(t) {
   return [
     `🏐 *${t.title}*`,
+    `🎯 Tipo: ${t.tournamentTypeLabel || 'Torneo Abierto'}`,
     `📍 Lugar: ${t.location}`,
     `🏷️ Categoría: ${t.categoryLabel} (${t.branch})`,
     `📅 Fecha: ${t.eventDate}`,
@@ -92,12 +116,12 @@ function openModal(item) {
   const saved = getSavedIds().has(item.id);
   document.getElementById('d-category').textContent = `${item.categoryLabel} · ${item.region}`;
   document.getElementById('d-title').textContent = item.title;
+  document.getElementById('d-type').textContent = item.tournamentTypeLabel || (item.openToPublic === false ? '🏛️ Selectivo / Oficial' : '🏆 Copa / Club');
   document.getElementById('d-location').textContent = item.location || '—';
   document.getElementById('d-date').textContent = item.eventDate || '—';
   document.getElementById('d-deadline').textContent = item.deadline || '—';
   document.getElementById('d-cost').textContent = item.cost || '—';
-  document.getElementById('d-branch').textContent = item.branch || 'Varonil';
-  document.getElementById('d-source').textContent = item.source || 'Web';
+  document.getElementById('d-source').textContent = `${item.branch || 'Varonil'} · ${item.source || 'Web'}`;
   document.getElementById('d-prizes').textContent = item.prizes || 'Ver convocatoria';
   document.getElementById('d-req').textContent = item.requirements || 'Ver enlace oficial';
   document.getElementById('d-save').textContent = saved ? '★ Guardado' : '☆ Guardar';
@@ -107,34 +131,43 @@ function openModal(item) {
   if (!dlg.open) dlg.showModal();
 }
 
+function typePillClass(t) {
+  if (t.tournamentType === 'relampago') return 'pill-relampago';
+  if (t.tournamentType === 'selectivo' || t.openToPublic === false) return 'pill-selectivo';
+  return 'pill-open';
+}
+
 function render() {
-  const list = Array.isArray(data.tournaments) ? data.tournaments : [];
+  const activeAll = (Array.isArray(data.tournaments) ? data.tournaments : []).filter(isActiveTournament);
+  const openAll = activeAll.filter((t) => matchesType(t, 'open'));
+  const scopedByType = activeAll.filter((t) => matchesType(t, activeType));
   const saved = getSavedIds();
 
   document.getElementById('last-updated').textContent = formatDate(data.updatedAt);
   document.getElementById('status-summary').textContent =
-    `${list.length} convocatorias activas · ${list.filter((t) => t.isJalisco).length} en Jalisco`;
+    `${openAll.length} abiertos vigentes · ${activeAll.length - openAll.length} selectivo(s) aparte · 0 vencidos`;
 
-  document.getElementById('kpi-total').textContent = String(list.length);
-  document.getElementById('kpi-jalisco').textContent = String(list.filter((t) => t.isJalisco).length);
-  document.getElementById('kpi-sub2008').textContent = String(list.filter((t) => t.category === 'sub_2008').length);
-  document.getElementById('kpi-saved').textContent = String(list.filter((t) => saved.has(t.id)).length);
+  document.getElementById('kpi-total').textContent = String(openAll.length);
+  document.getElementById('kpi-jalisco').textContent = String(openAll.filter((t) => t.isJalisco).length);
+  document.getElementById('kpi-sub2008').textContent = String(openAll.filter((t) => t.category === 'sub_2008').length);
+  document.getElementById('kpi-saved').textContent = String(activeAll.filter((t) => saved.has(t.id)).length);
 
-  document.getElementById('cnt-sub2008').textContent = String(list.filter((t) => t.category === 'sub_2008').length);
-  document.getElementById('cnt-juvenil').textContent = String(list.filter((t) => t.category === 'juvenil').length);
-  document.getElementById('cnt-libre').textContent = String(list.filter((t) => t.category === 'libre').length);
-  document.getElementById('cnt-all').textContent = String(list.length);
-  document.getElementById('cnt-saved').textContent = String(list.filter((t) => saved.has(t.id)).length);
+  document.getElementById('cnt-sub2008').textContent = String(scopedByType.filter((t) => t.category === 'sub_2008').length);
+  document.getElementById('cnt-juvenil').textContent = String(scopedByType.filter((t) => t.category === 'juvenil').length);
+  document.getElementById('cnt-libre').textContent = String(scopedByType.filter((t) => t.category === 'libre').length);
+  document.getElementById('cnt-all').textContent = String(scopedByType.length);
+  document.getElementById('cnt-saved').textContent = String(activeAll.filter((t) => saved.has(t.id)).length);
 
   const q = searchTerm.trim().toLowerCase();
-  const filtered = list.filter((t) => {
+  const baseList = activeCat === 'saved' ? activeAll : scopedByType;
+  const filtered = baseList.filter((t) => {
     if (activeCat === 'saved' && !saved.has(t.id)) return false;
     if (activeCat !== 'all' && activeCat !== 'saved' && t.category !== activeCat) return false;
     if (activeRegion === 'jalisco' && !t.isJalisco) return false;
     if (activeRegion === 'mexico' && t.isJalisco) return false;
     if (activeSource !== 'all' && t.sourceType !== activeSource) return false;
     if (q) {
-      const hay = `${t.title} ${t.location} ${t.categoryLabel} ${t.requirements} ${t.source}`.toLowerCase();
+      const hay = `${t.title} ${t.location} ${t.categoryLabel} ${t.tournamentTypeLabel} ${t.requirements} ${t.source}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -142,7 +175,7 @@ function render() {
 
   const grid = document.getElementById('cards-grid');
   if (!filtered.length) {
-    grid.innerHTML = `<div class="empty-box">No hay convocatorias en este filtro ahorita. Prueba cambiar a <strong>Todos</strong> o usa el <strong>Radar directo en redes</strong> de abajo.</div>`;
+    grid.innerHTML = `<div class="empty-box">No hay torneos vigentes con este filtro ahorita (los torneos ya pasados se ocultan automáticamente). Prueba cambiar a <strong>Todos</strong> o usa el <strong>Radar directo en redes</strong> de abajo para buscar convocatorias recién publicadas en Facebook/Instagram.</div>`;
   } else {
     grid.innerHTML = filtered
       .map((t) => {
@@ -150,6 +183,7 @@ function render() {
         return `
         <article class="t-card">
           <div class="t-card-head">
+            <span class="pill ${typePillClass(t)}">${esc(t.tournamentTypeLabel || '🏆 Copa / Club')}</span>
             <span class="pill ${t.isJalisco ? 'pill-jal' : 'pill-mx'}">${t.isJalisco ? '★ Jalisco' : esc(t.region)}</span>
             <span class="pill pill-cat">${esc(t.categoryLabel)}</span>
             <span class="pill pill-src">${esc(t.source)}</span>
@@ -182,7 +216,7 @@ async function loadData(manual = false) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     data = await res.json();
     render();
-    if (manual) showToast('Convocatorias actualizadas.');
+    if (manual) showToast('Torneos vigentes actualizados.');
   } catch (err) {
     console.error(err);
     document.getElementById('last-updated').textContent = 'Error al cargar';
@@ -197,6 +231,14 @@ document.querySelectorAll('.cat-tab').forEach((btn) => {
       b.classList.toggle('is-active', b === btn);
       b.setAttribute('aria-selected', String(b === btn));
     });
+    render();
+  });
+});
+
+document.querySelectorAll('[data-type]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    activeType = btn.dataset.type;
+    document.querySelectorAll('[data-type]').forEach((b) => b.classList.toggle('is-active', b === btn));
     render();
   });
 });

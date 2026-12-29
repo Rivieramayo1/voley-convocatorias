@@ -10,7 +10,8 @@ const JALISCO_CITIES = [
   'tlajomulco', 'puerto vallarta', 'vallarta', 'tepatitlan', 'tepatitlán',
   'ciudad guzman', 'ciudad guzmán', 'zapotlan', 'zapotlán', 'lagos de moreno',
   'ocotlan', 'ocotlán', 'chapala', 'ajijic', 'arandas', 'autlan', 'autlán',
-  'code jalisco', 'complejo panamericano', 'ajv', 'udg', 'cugdl',
+  'ayotlan', 'ayotlán', 'tequila', 'el salto', 'zapotlanejo', 'ameca',
+  'code jalisco', 'complejo panamericano', 'ajv', 'udg', 'cugdl', 'tapatia', 'tapatía',
 ];
 
 const MEXICO_STATES = [
@@ -22,116 +23,203 @@ const MEXICO_STATES = [
   'san luis potosi', 'coahuila', 'tamaulipas', 'oaxaca', 'chiapas', 'nayarit',
   'tepic', 'zacatecas', 'durango', 'morelos', 'cuernavaca', 'tlaxcala',
   'quintana roo', 'cancun', 'tabasco', 'campeche', 'conade', 'fmvb', 'conadeip',
+  'evga', 'bajio', 'bajío', 'occidente',
 ];
 
-export const SEARCH_QUERIES = [
-  { q: 'convocatoria torneo voleibol varonil Jalisco 2026 OR 2027', hint: 'Web' },
-  { q: 'convocatoria voleibol 2008 2009 2010 varonil Jalisco OR Guadalajara', hint: 'Web' },
-  { q: 'torneo voleibol juvenil varonil Guadalajara Zapopan inscripcion', hint: 'Web' },
-  { q: 'convocatoria nacional voleibol FMVB CONADE varonil 2026 OR 2027', hint: 'FMVB / CONADE' },
-  { q: 'copa voleibol varonil Mexico inscripcion 2026 OR 2027', hint: 'Web' },
-  { q: 'site:instagram.com convocatoria torneo voleibol Jalisco OR Mexico varonil', hint: 'Instagram' },
-  { q: 'site:facebook.com convocatoria torneo voleibol Jalisco varonil', hint: 'Facebook' },
-  { q: 'site:youtube.com convocatoria torneo voleibol Jalisco OR Mexico', hint: 'YouTube' },
+const MONTHS_ES = {
+  enero: 1, ene: 1,
+  febrero: 2, feb: 2,
+  marzo: 3, mar: 3,
+  abril: 4, abr: 4,
+  mayo: 5, may: 5,
+  junio: 6, jun: 6,
+  julio: 7, jul: 7,
+  agosto: 8, ago: 8,
+  septiembre: 9, sep: 9, sept: 9,
+  octubre: 10, oct: 10,
+  noviembre: 11, nov: 11,
+  diciembre: 12, dic: 12,
+};
+
+export const TOURNAMENT_TYPE_META = {
+  relampago: { label: '⚡ Relámpago', openToPublic: true },
+  copa_club: { label: '🏆 Copa / Club', openToPublic: true },
+  liga: { label: '📋 Liga Abierta', openToPublic: true },
+  selectivo: { label: '🏛️ Selectivo / Oficial', openToPublic: false },
+};
+
+export function buildSearchQueries(now = new Date()) {
+  const y = now.getUTCFullYear();
+  const nextY = y + 1;
+  const years = now.getUTCMonth() >= 9 ? `${nextY}` : `${y} OR ${nextY}`;
+  return [
+    { q: `"torneo relampago" voleibol varonil Jalisco OR Guadalajara OR Zapopan ${years}`, hint: 'Web' },
+    { q: `"torneo relampago" voleibol varonil Mexico inscripcion ${years}`, hint: 'Web' },
+    { q: `convocatoria copa voleibol clubes varonil Jalisco OR Guadalajara ${years}`, hint: 'Web' },
+    { q: `"Copa EVGA" OR "Torneo EVGA" OR "Torneo Nova" OR "Copa Guadalajara" OR "Copa Zapopan" voleibol ${years}`, hint: 'Web' },
+    { q: `convocatoria torneo voleibol varonil 2008 OR 2009 OR 2010 clubes Jalisco OR Mexico ${years}`, hint: 'Web' },
+    { q: `convocatoria liga OR cuadrangular OR hexagonal voleibol varonil Guadalajara OR Zapopan OR Jalisco`, hint: 'Web' },
+    { q: `site:instagram.com convocatoria torneo OR copa OR relampago voleibol varonil Jalisco OR Mexico`, hint: 'Instagram' },
+    { q: `site:facebook.com "convocatoria" "torneo" OR "relampago" OR "copa" voleibol varonil Jalisco OR Guadalajara`, hint: 'Facebook' },
+    { q: `site:facebook.com "inscripcion abierta" OR "inscripciones abiertas" torneo voleibol varonil Mexico`, hint: 'Facebook' },
+    { q: `site:youtube.com convocatoria copa OR torneo voleibol varonil Jalisco OR Mexico ${years}`, hint: 'YouTube' },
+  ];
+}
+
+const WEPLAY_STATE_SLUGS = [
+  { slug: 'jalisco', region: 'Jalisco', isJalisco: true },
+  { slug: 'aguascalientes', region: 'Aguascalientes', isJalisco: false },
+  { slug: 'guanajuato', region: 'Guanajuato', isJalisco: false },
+  { slug: 'nuevo-leon', region: 'Nuevo León', isJalisco: false },
+  { slug: 'ciudad-de-mexico', region: 'CDMX', isJalisco: false },
+  { slug: 'queretaro', region: 'Querétaro', isJalisco: false },
+  { slug: 'michoacan', region: 'Michoacán', isJalisco: false },
+  { slug: 'colima', region: 'Colima', isJalisco: false },
+  { slug: 'nayarit', region: 'Nayarit', isJalisco: false },
 ];
 
 export const VERIFIED_BASE_ITEMS = [
   {
-    id: 'conade-on-2027-voleibol',
-    title: 'Olimpiada Nacional CONADE 2027 — Anexo Técnico Oficial de Voleibol (Varonil)',
-    category: 'sub_2008',
-    categoryLabel: '2008 y menores · Juvenil',
-    branch: 'Varonil y Femenil',
-    region: 'Jalisco / Nacional',
-    isJalisco: true,
-    location: 'Etapa Estatal (CODE Jalisco) → Regional → Final Nacional México',
-    eventDate: 'Ciclo 2026–2027 (Registro PASINAC desde Feb 2027)',
-    deadline: 'Consultar etapa estatal en CODE Jalisco / Municipio',
-    cost: 'Gratuito vía selectivo estatal / municipal',
-    prizes: 'Medallas nacionales CONADE y selección estatal',
-    requirements: 'Categorías Varonil oficiales 2027: Infantil Menor (2014-2013), Infantil Mayor (2012-2011), Juvenil Menor (2010-2009) y Juvenil Mayor (2008-2007). CURP, acta y registro PASINAC.',
-    url: 'https://www.gob.mx/cms/uploads/attachment/file/1107200/Voleibol_ON_2027.pdf',
-    registrationUrl: 'https://www.gob.mx/cms/uploads/attachment/file/1107200/Voleibol_ON_2027.pdf',
-    source: 'PDF Oficial CONADE',
-    sourceType: 'oficial',
-    verified: true,
-    publishedAt: '2026-09-21',
-  },
-  {
-    id: 'juegos-bancarios-gdl-2027',
-    title: 'Juegos Bancarios Guadalajara 2027 — Convocatoria Voleibol',
-    category: 'libre',
-    categoryLabel: 'Libre / Abierta',
-    branch: 'Varonil y Femenil',
-    region: 'Jalisco',
-    isJalisco: true,
-    location: 'Guadalajara, Jalisco',
-    eventDate: 'Temporada 2027',
-    deadline: 'Revisar calendario de inscripción en portal oficial',
-    cost: 'Según convocatoria 2027',
-    prizes: 'Trofeos y medallas',
-    requirements: 'Consultar bases 2027 y cédula de inscripción en sitio oficial.',
-    url: 'https://www.juegosbancarios.org.mx/guadalajara/voleibol/',
-    registrationUrl: 'https://www.juegosbancarios.org.mx/guadalajara/voleibol/',
-    source: 'Portal Guadalajara',
-    sourceType: 'web',
-    verified: true,
-    publishedAt: '2026-12-01',
-  },
-  {
-    id: 'weplay-jalisco-voleibol',
-    title: 'Torneos Activos de Voleibol en Jalisco (Liga de Voleibol Jalisco / Complejo Panamericano)',
+    id: 'weplay-jalisco-relampago',
+    title: 'Torneos Relámpago y Copas de Clubes en Jalisco (WePlay.One)',
     category: 'libre',
     categoryLabel: 'Juvenil y Libre',
+    tournamentType: 'relampago',
+    tournamentTypeLabel: TOURNAMENT_TYPE_META.relampago.label,
+    openToPublic: true,
     branch: 'Varonil y Femenil',
     region: 'Jalisco',
     isJalisco: true,
-    location: 'Complejo Panamericano de Voleibol · Guadalajara, Jalisco',
-    eventDate: 'Torneos relámpago y ligas continuas 2026–2027',
-    deadline: 'Abierto según fecha de cada torneo',
-    cost: 'Variable por torneo (ver ficha en WePlay)',
-    prizes: 'Premiación en efectivo / trofeos según fuerza',
-    requirements: 'Registro de equipo en línea con ficha de jugadores.',
+    location: 'Guadalajara, Zapopan y municipios de Jalisco',
+    eventDate: 'Cartelera activa 2027 (torneos de fin de semana y relámpago)',
+    eventEndIso: null,
+    deadline: 'Abierto según fecha de cada torneo publicado',
+    cost: 'Variable por torneo (ver ficha de inscripción)',
+    prizes: 'Premiación en efectivo y trofeos según fuerza',
+    requirements: 'Inscripción directa para equipos y clubes independientes. No requiere clasificación estatal.',
     url: 'https://weplay.one/mx/torneos/jalisco/voleibol',
     registrationUrl: 'https://weplay.one/mx/torneos/jalisco/voleibol',
     source: 'WePlay Jalisco',
     sourceType: 'web',
     verified: true,
-    publishedAt: '2026-11-01',
+    ongoingPortal: true,
+    publishedAt: '2026-12-29',
   },
   {
     id: 'voleibol-mas-que-pasion-mx',
-    title: 'Directorio Nacional de Convocatorias de Voleibol en México (Varonil 2008–2012, Juvenil y Libre)',
+    title: 'Directorio de Copas Abiertas de Voleibol en México (Voleibol Más Que Pasión)',
     category: 'sub_2008',
     categoryLabel: '2008 y menores · Juvenil · Libre',
+    tournamentType: 'copa_club',
+    tournamentTypeLabel: TOURNAMENT_TYPE_META.copa_club.label,
+    openToPublic: true,
     branch: 'Varonil y Femenil',
     region: 'México',
     isJalisco: false,
-    location: 'Múltiples sedes en México (Hidalgo, Yucatán, Jalisco, Bajío, Norte)',
-    eventDate: 'Calendario nacional 2026–2027',
-    deadline: 'Ver cada convocatoria publicada',
-    cost: 'Variable según copa',
+    location: 'Sedes en todo México (Jalisco, Bajío, Centro y Norte)',
+    eventDate: 'Calendario abierto de copas 2027',
+    eventEndIso: null,
+    deadline: 'Ver cierre de inscripción en cada copa',
+    cost: 'Variable según copa de clubes',
     prizes: 'Efectivo, trofeos y medallas',
-    requirements: 'Incluye copas nacionales con categorías 2011-2012, 2009-2010, Juvenil y Libre Varonil.',
+    requirements: 'Portal especializado en copas abiertas donde puede inscribirse cualquier club o equipo en categorías 2011-2012, 2009-2010, Juvenil y Libre Varonil.',
     url: 'https://voleibolmasquepasion.com/',
     registrationUrl: 'https://voleibolmasquepasion.com/',
     source: 'Voleibol Más Que Pasión',
     sourceType: 'web',
     verified: true,
-    publishedAt: '2026-12-15',
+    ongoingPortal: true,
+    publishedAt: '2026-12-29',
+  },
+  {
+    id: 'festival-infantil-juvenil-2027',
+    title: 'Festival Nacional Infantil y Juvenil de Voleibol 2027 (Abierto a Clubes y Escuelas)',
+    category: 'sub_2008',
+    categoryLabel: '2008 y menores · Juvenil',
+    tournamentType: 'copa_club',
+    tournamentTypeLabel: TOURNAMENT_TYPE_META.copa_club.label,
+    openToPublic: true,
+    branch: 'Varonil y Femenil',
+    region: 'México (Bajío · a ~2.5 h de GDL)',
+    isJalisco: false,
+    location: 'Poliforum León, Guanajuato (cercano a Jalisco)',
+    eventDate: 'Verano 2027 (habitualmente julio · convocatoria 2027 por publicarse)',
+    eventEndIso: '2027-07-31',
+    deadline: 'Apertura de inscripciones en primavera 2027 (portal FMVB)',
+    cost: 'Cuota por equipo + afiliación de club',
+    prizes: 'Trofeos y medallas nacionales por categoría',
+    requirements: 'A diferencia de Olimpiada Nacional, este Festival SÍ es abierto a clubes independientes y escuelas de todo México (Infantil, 2009-2010, Juvenil Menor y Mayor).',
+    url: 'https://leon-mexico.com/eventos/festival-nacional-infantil-y-juvenil-de-voleibol/',
+    registrationUrl: 'https://fmvb.com.mx/',
+    source: 'Calendario Clubes MX',
+    sourceType: 'web',
+    verified: true,
+    ongoingPortal: false,
+    publishedAt: '2026-12-29',
+  },
+  {
+    id: 'copa-evga-seguimiento-2027',
+    title: 'Copa Nacional de Voleibol EVGA — Radar Edición 2027 (Abierto a Clubes)',
+    category: 'sub_2008',
+    categoryLabel: '2008 y menores · Juvenil · Libre',
+    tournamentType: 'copa_club',
+    tournamentTypeLabel: TOURNAMENT_TYPE_META.copa_club.label,
+    openToPublic: true,
+    branch: 'Varonil y Femenil',
+    region: 'México (Occidente / Aguascalientes)',
+    isJalisco: false,
+    location: 'Aguascalientes / Región Occidente (equipos de Jalisco y todo México)',
+    eventDate: 'Edición 2027 (se realiza habitualmente en otoño; seguir publicación oficial)',
+    eventEndIso: '2027-10-31',
+    deadline: 'Revisar apertura de inscripciones en redes EVGA',
+    cost: 'Inscripción abierta por club/equipo',
+    prizes: 'Trofeos, medallas y premiación por categoría',
+    requirements: 'Torneo invitacional abierto a clubes formativos y competitivos de todo el país (sin selectivo estatal). Usa el enlace para ver las publicaciones más recientes de EVGA.',
+    url: 'https://www.google.com/search?q=%22Copa+Nacional+de+Voleibol+EVGA%22+OR+%22Torneo+EVGA%22+convocatoria+2027',
+    registrationUrl: 'https://www.facebook.com/search/posts/?q=Copa%20Nacional%20de%20Voleibol%20EVGA%20convocatoria',
+    source: 'Radar Copas Clubes',
+    sourceType: 'facebook',
+    verified: true,
+    ongoingPortal: true,
+    publishedAt: '2026-12-29',
+  },
+  {
+    id: 'conade-on-2027-voleibol',
+    title: 'Olimpiada Nacional CONADE 2027 — Anexo Técnico Oficial (Solo Selectivo Estatal)',
+    category: 'sub_2008',
+    categoryLabel: '2008 y menores · Juvenil',
+    tournamentType: 'selectivo',
+    tournamentTypeLabel: TOURNAMENT_TYPE_META.selectivo.label,
+    openToPublic: false,
+    branch: 'Varonil y Femenil',
+    region: 'Jalisco / Nacional',
+    isJalisco: true,
+    location: 'Etapa Estatal (CODE Jalisco) → Regional → Final Nacional México',
+    eventDate: 'Ciclo 2027 (Registro PASINAC desde Feb 2027)',
+    eventEndIso: '2027-06-30',
+    deadline: 'Solo vía selectivo municipal / estatal de CODE Jalisco',
+    cost: 'Gratuito (requiere clasificación en selectivo estatal)',
+    prizes: 'Medallas nacionales CONADE',
+    requirements: 'Torneo oficial cerrado (no es inscripción libre de club). Categorías 2027: 2014-2013, 2012-2011, 2010-2009 y 2008-2007.',
+    url: 'https://www.gob.mx/cms/uploads/attachment/file/1107200/Voleibol_ON_2027.pdf',
+    registrationUrl: 'https://www.gob.mx/cms/uploads/attachment/file/1107200/Voleibol_ON_2027.pdf',
+    source: 'PDF Oficial CONADE',
+    sourceType: 'oficial',
+    verified: true,
+    ongoingPortal: false,
+    publishedAt: '2026-12-29',
   },
 ];
 
 export const MONITORED_SOURCES = [
-  { name: 'CONADE Anexo Técnico Voleibol 2027 (PDF)', url: 'https://www.gob.mx/cms/uploads/attachment/file/1107200/Voleibol_ON_2027.pdf', tag: 'Oficial' },
-  { name: 'FMVB — Federación Mexicana de Voleibol', url: 'https://fmvb.com.mx/', tag: 'Oficial' },
-  { name: 'CODE Jalisco', url: 'https://www.codejalisco.gob.mx/', tag: 'Jalisco' },
-  { name: 'WePlay — Torneos Voleibol Jalisco', url: 'https://weplay.one/mx/torneos/jalisco/voleibol', tag: 'Jalisco' },
-  { name: 'Voleibol Más Que Pasión (Convocatorias MX)', url: 'https://voleibolmasquepasion.com/', tag: 'México' },
-  { name: 'CONADEIP — Voleibol Juvenil y Primera Fuerza', url: 'https://www.conadeip.org/', tag: 'Nacional' },
+  { name: 'WePlay — Torneos Relámpago y Copas Jalisco', url: 'https://weplay.one/mx/torneos/jalisco/voleibol', tag: 'Abiertos · Jalisco' },
+  { name: 'Voleibol Más Que Pasión (Copas Abiertas MX)', url: 'https://voleibolmasquepasion.com/', tag: 'Abiertos · México' },
+  { name: 'Festival Infantil y Juvenil (Abierto a Clubes)', url: 'https://leon-mexico.com/eventos/festival-nacional-infantil-y-juvenil-de-voleibol/', tag: 'Clubes · Bajío' },
+  { name: 'FMVB — Federación Mexicana de Voleibol', url: 'https://fmvb.com.mx/', tag: 'Federación' },
+  { name: 'CODE Jalisco', url: 'https://www.codejalisco.gob.mx/', tag: 'Selectivos' },
 ];
 
-function normText(s) {
+export function normText(s) {
   return String(s || '')
     .toLowerCase()
     .normalize('NFD')
@@ -161,6 +249,53 @@ export function isVaronilRelevant(text) {
   return true;
 }
 
+export function isPastRecap(text) {
+  const n = normText(text);
+  const recapPatterns = [
+    /\b(concluye|concluyo|finaliza|finalizo|termino|termina con exito|clausuran|clausuro)\b/,
+    /\b(se corono|se coronan|campeon de|campeones de|gano medalla|ganan medalla|conquista el titulo)\b/,
+    /\b(brillo en|brillan en|destaca en|arraso en|obtiene medalla|resultados de la jornada)\b/,
+    /\b(forma parte de la seleccion de prepa|seleccion de voleibol.*preparatoria|alumnos de 1|visoria para alumnos)\b/,
+  ];
+  if (recapPatterns.some((rx) => rx.test(n))) return true;
+  // Must look like a tournament/cup/league/call, not generic news
+  const looksLikeEvent = /\b(convocatoria|torneo|copa|relampago|inscripcion|inscripciones|liga|cuadrangular|hexagonal|festival|campeonato|abierto|invitacional|evga|nova)\b/.test(n);
+  return !looksLikeEvent;
+}
+
+export function classifyTournamentType(text, url = '') {
+  const n = normText(`${text} ${url}`);
+  const selectivoRx = /\b(olimpiada nacional|juegos nacionales conade|nacionales conade|conade 202|copa panamericana|norceca|final four|final six|juegos panamericanos|juegos bancarios|universiada|conadeip|conadems|etapa estatal|macroregional|selectivo estatal|seleccion nacional|seleccion de prepa|intercolegial cerrado)\b/;
+  if (selectivoRx.test(n)) {
+    return {
+      tournamentType: 'selectivo',
+      tournamentTypeLabel: TOURNAMENT_TYPE_META.selectivo.label,
+      openToPublic: false,
+    };
+  }
+  const relampagoRx = /\b(relampago|express|cuadrangular|hexagonal|triangular|octagonal|reta con premio|fin de semana|1 dia|un dia)\b/;
+  if (relampagoRx.test(n)) {
+    return {
+      tournamentType: 'relampago',
+      tournamentTypeLabel: TOURNAMENT_TYPE_META.relampago.label,
+      openToPublic: true,
+    };
+  }
+  const ligaRx = /\b(liga municipal|liga metropolitana|liga de voleibol|torneo semanal|torneo dominical|torneo sabatino|temporada regular|apertura 202|clausura 202)\b/;
+  if (ligaRx.test(n)) {
+    return {
+      tournamentType: 'liga',
+      tournamentTypeLabel: TOURNAMENT_TYPE_META.liga.label,
+      openToPublic: true,
+    };
+  }
+  return {
+    tournamentType: 'copa_club',
+    tournamentTypeLabel: TOURNAMENT_TYPE_META.copa_club.label,
+    openToPublic: true,
+  };
+}
+
 export function classifyCategory(text) {
   const n = normText(text);
   if (
@@ -169,7 +304,7 @@ export function classifyCategory(text) {
   ) {
     return { category: 'sub_2008', categoryLabel: '2008 y menores' };
   }
-  if (/\b(juvenil|sub[\s-]?19|sub[\s-]?20|sub[\s-]?21|sub[\s-]?23|preparatoria|prepa|conadems|universitari[oa]|u19|u20|u21)\b/.test(n)) {
+  if (/\b(juvenil|sub[\s-]?19|sub[\s-]?20|sub[\s-]?21|sub[\s-]?23|preparatoria|prepa|u19|u20|u21)\b/.test(n)) {
     return { category: 'juvenil', categoryLabel: 'Juvenil Menor / Mayor' };
   }
   return { category: 'libre', categoryLabel: 'Libre / Abierta' };
@@ -181,6 +316,7 @@ export function detectSourceType(url, fallback = 'web') {
   if (u.includes('facebook.com') || u.includes('fb.com') || u.includes('fb.me')) return { source: 'Facebook', sourceType: 'facebook' };
   if (u.includes('youtube.com') || u.includes('youtu.be')) return { source: 'YouTube', sourceType: 'youtube' };
   if (u.includes('tiktok.com')) return { source: 'TikTok', sourceType: 'tiktok' };
+  if (u.includes('weplay.one')) return { source: 'WePlay', sourceType: 'web' };
   if (u.endsWith('.pdf') || u.includes('.pdf?')) return { source: 'Convocatoria PDF', sourceType: 'oficial' };
   if (u.includes('gob.mx') || u.includes('fmvb') || u.includes('codejalisco') || u.includes('conadeip')) {
     return { source: 'Portal Oficial', sourceType: 'oficial' };
@@ -192,14 +328,109 @@ export function detectSourceType(url, fallback = 'web') {
   return { source: fallback || 'Web', sourceType: 'web' };
 }
 
-export function extractDetails(title, snippet = '') {
+function toIsoDate(y, m, d) {
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (Number.isNaN(dt.getTime())) return null;
+  return dt.toISOString().slice(0, 10);
+}
+
+/**
+ * Extracts event date and determines whether the tournament has already passed.
+ * Carefully distinguishes event years (2020-2030) from player birth years (2006-2016).
+ */
+export function extractEventDateInfo(title, snippet = '', publishedAt = '', now = new Date()) {
+  const full = `${title} ${snippet}`;
+  const n = normText(full);
+  const todayIso = now.toISOString().slice(0, 10);
+  const currentYear = now.getUTCFullYear();
+
+  const pubDate = publishedAt && !Number.isNaN(Date.parse(publishedAt)) ? new Date(publishedAt) : null;
+  const pubYear = pubDate ? pubDate.getUTCFullYear() : currentYear;
+
+  // Find explicit event years (2020-2030) excluding "rumbo a ... 2027"
+  const withoutRumbo = n.replace(/rumbo\s+a\s+[^.,;\n]*?\b202\d\b/g, '');
+  const eventYears = [...withoutRumbo.matchAll(/\b(202\d|2030)\b/g)].map((m) => Number(m[1]));
+  const maxEventYear = eventYears.length ? Math.max(...eventYears) : null;
+
+  // Pattern 1: "20 al 26 de julio de 2027", "29 y 30 de noviembre 2025", "15 de marzo", or "01 Nov", "30-31 Oct"
+  const monthNames = Object.keys(MONTHS_ES).join('|');
+  const rangeRx = new RegExp(
+    `\\b(?:del?\\s+)?(\\d{1,2})(?:\\s*(?:al|a|y|-)\\s*(\\d{1,2}))?(?:\\s+de)?\\s+(${monthNames})(?:\\.?)(?:\\s+(?:de|del)?\\s*(202\\d|2030))?\\b`,
+    'gi'
+  );
+  const allMatches = [...n.matchAll(rangeRx)];
+  if (allMatches.length) {
+    // Use the last date match (end of multi-month range like "30-31 Oct y 01 Nov")
+    const m = allMatches[allMatches.length - 1];
+    const startDay = Number(m[1]);
+    const endDay = m[2] ? Number(m[2]) : startDay;
+    const monthNum = MONTHS_ES[m[3].toLowerCase()];
+    let year = m[4] ? Number(m[4]) : null;
+    if (!year) {
+      if (maxEventYear) {
+        year = maxEventYear;
+      } else {
+        year = pubYear;
+        if (pubDate && pubDate.getUTCMonth() + 1 >= 10 && monthNum <= 3) {
+          year = pubYear + 1;
+        }
+      }
+    }
+    const eventEndIso = toIsoDate(year, monthNum, endDay);
+    return {
+      eventDate: `${m[0]}`,
+      eventEndIso,
+      isExpired: Boolean(eventEndIso && eventEndIso < todayIso),
+    };
+  }
+
+  // Pattern 2: ISO date YYYY-MM-DD in text
+  const isoM = full.match(/\b(202\d|2030)-(\d{2})-(\d{2})\b/);
+  if (isoM) {
+    const eventEndIso = `${isoM[1]}-${isoM[2]}-${isoM[3]}`;
+    return {
+      eventDate: eventEndIso,
+      eventEndIso,
+      isExpired: eventEndIso < todayIso,
+    };
+  }
+
+  // Pattern 3: Explicit past event year only (e.g. "Copa Jalisco 2025" when now is 2026/2027)
+  if (maxEventYear && maxEventYear < currentYear) {
+    return {
+      eventDate: `Edición ${maxEventYear}`,
+      eventEndIso: `${maxEventYear}-12-31`,
+      isExpired: true,
+    };
+  }
+
+  // Pattern 4: No explicit future date — check if publication itself is stale (> 45 days old)
+  if (pubDate) {
+    const ageDays = (now.getTime() - pubDate.getTime()) / (1000 * 60 * 60 * 24);
+    if (ageDays > 45 && (!maxEventYear || maxEventYear <= currentYear)) {
+      return {
+        eventDate: 'Publicación antigua',
+        eventEndIso: pubDate.toISOString().slice(0, 10),
+        isExpired: true,
+      };
+    }
+  }
+
+  return {
+    eventDate: maxEventYear && maxEventYear >= currentYear ? `Temporada ${maxEventYear} (ver fecha en enlace)` : 'Ver fechas en enlace',
+    eventEndIso: null,
+    isExpired: false,
+  };
+}
+
+export function extractDetails(title, snippet = '', publishedAt = '', now = new Date()) {
   const full = `${title} ${snippet}`;
   const n = normText(full);
   const isJalisco = JALISCO_CITIES.some((c) => n.includes(normText(c)));
   const isMexico = isJalisco || MEXICO_STATES.some((s) => n.includes(normText(s)));
 
   const costMatch = full.match(/\$[\s]?[\d,]+(?:\.\d{2})?(?:\s*(?:mxn|pesos))?/i);
-  const dateMatch = full.match(/\b(\d{1,2}\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)(?:\s+(?:de|del)\s+202\d)?)/i);
+  const dateInfo = extractEventDateInfo(title, snippet, publishedAt, now);
   const hasBoth = /\b(femenil|femenino)\b/.test(n) && /\b(varonil|masculino)\b/.test(n);
 
   let location = isJalisco ? 'Jalisco, México' : 'México';
@@ -208,9 +439,12 @@ export function extractDetails(title, snippet = '') {
   else if (n.includes('tepatitlan')) location = 'Tepatitlán, Jalisco';
   else if (n.includes('vallarta')) location = 'Puerto Vallarta, Jalisco';
   else if (n.includes('tlaquepaque')) location = 'Tlaquepaque, Jalisco';
+  else if (n.includes('tonala')) location = 'Tonalá, Jalisco';
   else if (n.includes('tlajomulco')) location = 'Tlajomulco, Jalisco';
   else if (n.includes('ciudad guzman') || n.includes('zapotlan')) location = 'Ciudad Guzmán, Jalisco';
   else if (n.includes('lagos de moreno')) location = 'Lagos de Moreno, Jalisco';
+  else if (n.includes('aguascalientes')) location = 'Aguascalientes, México';
+  else if (n.includes('leon') || n.includes('guanajuato')) location = 'León, Guanajuato';
 
   return {
     isJalisco,
@@ -219,7 +453,9 @@ export function extractDetails(title, snippet = '') {
     location,
     branch: hasBoth ? 'Varonil y Femenil' : 'Varonil',
     cost: costMatch ? costMatch[0] : 'Consultar en convocatoria',
-    eventDate: dateMatch ? dateMatch[1] : 'Ver fechas en enlace',
+    eventDate: dateInfo.eventDate,
+    eventEndIso: dateInfo.eventEndIso,
+    isExpired: dateInfo.isExpired,
   };
 }
 
@@ -237,7 +473,7 @@ async function fetchWithTimeout(url, timeoutMs = 8000) {
     const res = await fetch(url, {
       signal: ctrl.signal,
       headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; VoleyRadarMX/1.0; +https://github.com)',
+        'User-Agent': 'Mozilla/5.0 (compatible; VoleyRadarMX/2.0; +https://github.com)',
         'Accept-Language': 'es-MX,es;q=0.9',
       },
     });
@@ -250,35 +486,105 @@ async function fetchWithTimeout(url, timeoutMs = 8000) {
   }
 }
 
-async function fetchGoogleNewsRss(query, hint) {
+async function fetchWePlayPortals(now = new Date()) {
+  const todayIso = now.toISOString().slice(0, 10);
+  const found = [];
+
+  await Promise.all(
+    WEPLAY_STATE_SLUGS.map(async (st) => {
+      const html = await fetchWithTimeout(`https://weplay.one/mx/torneos/${st.slug}/voleibol`, 8000);
+      if (!html) return;
+      const scripts = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)];
+      for (const s of scripts) {
+        let parsed;
+        try { parsed = JSON.parse(s[1]); } catch { continue; }
+        if (parsed['@type'] !== 'ItemList' || !Array.isArray(parsed.itemListElement)) continue;
+        for (const el of parsed.itemListElement) {
+          const ev = el.item || el;
+          const name = String(ev.name || '').trim();
+          const url = String(ev.url || '').trim();
+          const start = String(ev.startDate || '').slice(0, 10);
+          const end = String(ev.endDate || start || '').slice(0, 10);
+          if (!name || !url || !end) continue;
+          // Strictly skip tournaments that already passed!
+          if (end < todayIso) continue;
+          if (!isVaronilRelevant(`${name} ${ev.description || ''}`)) continue;
+
+          const cat = classifyCategory(`${name} ${ev.description || ''}`);
+          const tType = classifyTournamentType(`${name} ${ev.description || ''}`, url);
+          const locName = ev.location?.name ? `${ev.location.name}, ${st.region}` : st.region;
+          found.push({
+            id: slugId(url, name),
+            title: name.slice(0, 160),
+            category: cat.category,
+            categoryLabel: cat.categoryLabel,
+            tournamentType: tType.tournamentType,
+            tournamentTypeLabel: tType.tournamentTypeLabel,
+            openToPublic: tType.openToPublic,
+            branch: 'Varonil / Ambas ramas',
+            region: st.region,
+            isJalisco: st.isJalisco,
+            location: locName,
+            eventDate: start === end ? start : `${start} al ${end}`,
+            eventEndIso: end,
+            deadline: 'Ver cierre en ficha WePlay',
+            cost: 'Ver inscripción en WePlay',
+            prizes: 'Ver convocatoria en WePlay',
+            requirements: String(ev.description || 'Torneo abierto publicado en WePlay. Abrir enlace para bases y registro.').slice(0, 260),
+            url,
+            registrationUrl: url,
+            source: 'WePlay',
+            sourceType: 'web',
+            verified: true,
+            ongoingPortal: false,
+            publishedAt: todayIso,
+          });
+        }
+      }
+    })
+  );
+
+  return found;
+}
+
+async function fetchGoogleNewsRss(query, hint, now = new Date()) {
   const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=es-419&gl=MX&ceid=MX:es-419`;
   const xml = await fetchWithTimeout(url, 8000);
   if (!xml) return [];
   const found = [];
   const items = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
-  for (const raw of items.slice(0, 10)) {
+  for (const raw of items.slice(0, 12)) {
     const title = decodeXml((raw.match(/<title>([\s\S]*?)<\/title>/) || [])[1]);
     const link = decodeXml((raw.match(/<link>([\s\S]*?)<\/link>/) || [])[1]);
     const desc = decodeXml((raw.match(/<description>([\s\S]*?)<\/description>/) || [])[1]);
     const pub = decodeXml((raw.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1]);
     const srcName = decodeXml((raw.match(/<source[^>]*>([\s\S]*?)<\/source>/) || [])[1]);
     if (!title || !link) continue;
-    if (!isVaronilRelevant(`${title} ${desc}`)) continue;
-    const det = extractDetails(title, desc);
-    if (!det.isMexico) continue;
-    const cat = classifyCategory(`${title} ${desc}`);
+    const combined = `${title} ${desc}`;
+    if (!isVaronilRelevant(combined)) continue;
+    if (isPastRecap(combined)) continue;
+
+    const pubIso = pub && !Number.isNaN(Date.parse(pub)) ? new Date(pub).toISOString().slice(0, 10) : now.toISOString().slice(0, 10);
+    const det = extractDetails(title, desc, pubIso, now);
+    if (!det.isMexico || det.isExpired) continue;
+
+    const cat = classifyCategory(combined);
+    const tType = classifyTournamentType(combined, link);
     const src = detectSourceType(link, srcName || hint);
-    const pubIso = pub && !Number.isNaN(Date.parse(pub)) ? new Date(pub).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
     found.push({
       id: slugId(link, title),
       title: title.slice(0, 160),
       category: cat.category,
       categoryLabel: cat.categoryLabel,
+      tournamentType: tType.tournamentType,
+      tournamentTypeLabel: tType.tournamentTypeLabel,
+      openToPublic: tType.openToPublic,
       branch: det.branch,
       region: det.region,
       isJalisco: det.isJalisco,
       location: det.location,
       eventDate: det.eventDate,
+      eventEndIso: det.eventEndIso,
       deadline: 'Ver fecha límite en convocatoria',
       cost: det.cost,
       prizes: 'Ver convocatoria completa',
@@ -288,18 +594,20 @@ async function fetchGoogleNewsRss(query, hint) {
       source: src.source,
       sourceType: src.sourceType,
       verified: false,
+      ongoingPortal: false,
       publishedAt: pubIso,
     });
   }
   return found;
 }
 
-async function fetchDuckDuckGo(query, hint) {
+async function fetchDuckDuckGo(query, hint, now = new Date()) {
   const url = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
   const html = await fetchWithTimeout(url, 8000);
   if (!html) return [];
   const found = [];
   const blocks = html.split(/class="result__body"/g).slice(1, 10);
+  const todayIso = now.toISOString().slice(0, 10);
   for (const b of blocks) {
     const aMatch = b.match(/class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
     if (!aMatch) continue;
@@ -311,21 +619,30 @@ async function fetchDuckDuckGo(query, hint) {
     if (!/^https?:\/\//i.test(href)) continue;
     const title = decodeXml(aMatch[2]);
     const snip = decodeXml((b.match(/class="result__snippet"[^>]*>([\s\S]*?)<\/a>|class="result__snippet"[^>]*>([\s\S]*?)<\/div>/) || [])[1] || '');
-    if (!title || !isVaronilRelevant(`${title} ${snip}`)) continue;
-    const det = extractDetails(title, snip);
-    if (!det.isMexico) continue;
-    const cat = classifyCategory(`${title} ${snip}`);
+    const combined = `${title} ${snip}`;
+    if (!title || !isVaronilRelevant(combined)) continue;
+    if (isPastRecap(combined)) continue;
+
+    const det = extractDetails(title, snip, todayIso, now);
+    if (!det.isMexico || det.isExpired) continue;
+
+    const cat = classifyCategory(combined);
+    const tType = classifyTournamentType(combined, href);
     const src = detectSourceType(href, hint);
     found.push({
       id: slugId(href, title),
       title: title.slice(0, 160),
       category: cat.category,
       categoryLabel: cat.categoryLabel,
+      tournamentType: tType.tournamentType,
+      tournamentTypeLabel: tType.tournamentTypeLabel,
+      openToPublic: tType.openToPublic,
       branch: det.branch,
       region: det.region,
       isJalisco: det.isJalisco,
       location: det.location,
       eventDate: det.eventDate,
+      eventEndIso: det.eventEndIso,
       deadline: 'Ver fecha límite en enlace',
       cost: det.cost,
       prizes: 'Ver convocatoria completa',
@@ -335,16 +652,40 @@ async function fetchDuckDuckGo(query, hint) {
       source: src.source,
       sourceType: src.sourceType,
       verified: false,
-      publishedAt: new Date().toISOString().slice(0, 10),
+      ongoingPortal: false,
+      publishedAt: todayIso,
     });
   }
   return found;
 }
 
-export function mergeAndRank(existing = [], incoming = []) {
+export function isItemExpired(item, now = new Date()) {
+  if (!item) return true;
+  if (item.ongoingPortal) return false;
+  const todayIso = now.toISOString().slice(0, 10);
+  if (item.eventEndIso && item.eventEndIso < todayIso) return true;
+  if (!item.verified) {
+    if (isPastRecap(`${item.title || ''} ${item.requirements || ''}`)) return true;
+    const check = extractEventDateInfo(item.title || '', item.requirements || '', item.publishedAt || '', now);
+    if (check.isExpired) return true;
+  }
+  return false;
+}
+
+export function mergeAndRank(existing = [], incoming = [], now = new Date()) {
   const byKey = new Map();
-  const add = (item) => {
-    if (!item || !item.url || !item.title) return;
+  const add = (raw) => {
+    if (!raw || !raw.url || !raw.title) return;
+    const tType = raw.tournamentType
+      ? {
+          tournamentType: raw.tournamentType,
+          tournamentTypeLabel: raw.tournamentTypeLabel || TOURNAMENT_TYPE_META[raw.tournamentType]?.label || '🏆 Copa / Club',
+          openToPublic: raw.openToPublic ?? (raw.tournamentType !== 'selectivo'),
+        }
+      : classifyTournamentType(`${raw.title} ${raw.requirements || ''}`, raw.url);
+    const item = { ...raw, ...tType };
+    if (isItemExpired(item, now)) return;
+
     const key = normText(item.url).replace(/[?#].*$/, '').replace(/\/+$/, '');
     const prev = byKey.get(key);
     if (!prev || item.verified || (!prev.verified && String(item.publishedAt) > String(prev.publishedAt))) {
@@ -356,11 +697,17 @@ export function mergeAndRank(existing = [], incoming = []) {
   for (const x of incoming) add(x);
 
   const catWeight = { sub_2008: 0, juvenil: 1, libre: 2 };
+  const typeWeight = { relampago: 0, copa_club: 1, liga: 2, selectivo: 9 };
   return Array.from(byKey.values())
     .sort((a, b) => {
+      // Open club/relampago tournaments ALWAYS rank above closed selectivos
+      if (Boolean(b.openToPublic) !== Boolean(a.openToPublic)) return b.openToPublic ? 1 : -1;
       if (Boolean(b.isJalisco) !== Boolean(a.isJalisco)) return b.isJalisco ? 1 : -1;
       if ((catWeight[a.category] ?? 9) !== (catWeight[b.category] ?? 9)) {
         return (catWeight[a.category] ?? 9) - (catWeight[b.category] ?? 9);
+      }
+      if ((typeWeight[a.tournamentType] ?? 5) !== (typeWeight[b.tournamentType] ?? 5)) {
+        return (typeWeight[a.tournamentType] ?? 5) - (typeWeight[b.tournamentType] ?? 5);
       }
       if (Boolean(b.verified) !== Boolean(a.verified)) return b.verified ? 1 : -1;
       return String(b.publishedAt || '').localeCompare(String(a.publishedAt || ''));
@@ -369,6 +716,7 @@ export function mergeAndRank(existing = [], incoming = []) {
 }
 
 export async function runScraper() {
+  const now = new Date();
   let existing = [];
   try {
     const raw = await fs.readFile(DATA_PATH, 'utf8');
@@ -379,25 +727,33 @@ export async function runScraper() {
   const discovered = [];
   const queryLogs = [];
 
-  for (const item of SEARCH_QUERIES) {
+  const weplayItems = await fetchWePlayPortals(now);
+  discovered.push(...weplayItems);
+  queryLogs.push({ query: 'WePlay.One (Jalisco + 8 estados MX)', rss: 0, web: weplayItems.length });
+
+  const queries = buildSearchQueries(now);
+  for (const item of queries) {
     const [rssRes, ddgRes] = await Promise.all([
-      fetchGoogleNewsRss(item.q, item.hint),
-      fetchDuckDuckGo(item.q, item.hint),
+      fetchGoogleNewsRss(item.q, item.hint, now),
+      fetchDuckDuckGo(item.q, item.hint, now),
     ]);
     discovered.push(...rssRes, ...ddgRes);
     queryLogs.push({ query: item.q, rss: rssRes.length, web: ddgRes.length });
   }
 
-  const tournaments = mergeAndRank(existing, discovered);
+  const tournaments = mergeAndRank(existing, discovered, now);
+  const openList = tournaments.filter((t) => t.openToPublic);
   const payload = {
-    updatedAt: new Date().toISOString(),
-    focus: 'Voleibol Varonil · Jalisco y México (Prioridad 2008 y menores)',
+    updatedAt: now.toISOString(),
+    focus: 'Voleibol Varonil · Torneos Abiertos, Copas y Relámpago (Jalisco y México)',
     stats: {
       total: tournaments.length,
-      jalisco: tournaments.filter((t) => t.isJalisco).length,
-      sub2008: tournaments.filter((t) => t.category === 'sub_2008').length,
-      juvenil: tournaments.filter((t) => t.category === 'juvenil').length,
-      libre: tournaments.filter((t) => t.category === 'libre').length,
+      openTotal: openList.length,
+      selectivos: tournaments.length - openList.length,
+      jalisco: openList.filter((t) => t.isJalisco).length,
+      sub2008: openList.filter((t) => t.category === 'sub_2008').length,
+      juvenil: openList.filter((t) => t.category === 'juvenil').length,
+      libre: openList.filter((t) => t.category === 'libre').length,
       newFoundThisRun: discovered.length,
     },
     monitoredSources: MONITORED_SOURCES,
@@ -407,7 +763,7 @@ export async function runScraper() {
 
   await fs.mkdir(path.dirname(DATA_PATH), { recursive: true });
   await fs.writeFile(DATA_PATH, JSON.stringify(payload, null, 2) + '\n', 'utf8');
-  console.log(`Updated ${DATA_PATH}: ${tournaments.length} tournaments (${discovered.length} matches this run)`);
+  console.log(`Updated ${DATA_PATH}: ${tournaments.length} active (${openList.length} abiertos, ${tournaments.length - openList.length} selectivos; ${discovered.length} fresh matches)`);
   return payload;
 }
 

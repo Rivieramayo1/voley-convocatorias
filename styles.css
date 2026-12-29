@@ -57,7 +57,8 @@ p { margin: 0 0 0.65rem; }
   max-width: 1120px; margin: 0 auto; padding: 0.65rem 1rem;
   display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
 }
-.brand { display: flex; align-items: center; gap: 0.55rem; }
+.brand { display: flex; align-items: center; gap: 0.6rem; }
+.brand-icon { border-radius: 9px; display: block; flex-shrink: 0; border: 1px solid var(--border); }
 .brand strong { display: block; font-size: 1.05rem; line-height: 1.1; }
 .brand-sub { display: block; font-size: 0.74rem; color: var(--muted); }
 .topbar-actions { display: flex; align-items: center; gap: 0.45rem; }
@@ -132,6 +133,19 @@ p { margin: 0 0 0.65rem; }
   font-family: var(--font-mono); font-size: 0.74rem;
 }
 
+.type-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.type-chip {
+  min-height: 38px; padding: 0.25rem 0.75rem; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+}
+.type-chip.is-active { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.type-chip-closed.is-active {
+  background: light-dark(#fee2e2, #3b171b);
+  border-color: light-dark(#b91c1c, #f87171);
+  color: light-dark(#991b1b, #fca5a5);
+}
+
 .filter-bar { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; }
 .search-wrap { flex: 1 1 240px; }
 .search-wrap input, .select-wrap select {
@@ -161,6 +175,9 @@ p { margin: 0 0 0.65rem; }
   display: inline-flex; align-items: center; padding: 0.16rem 0.55rem;
   border-radius: 999px; font-size: 0.73rem; font-weight: 700;
 }
+.pill-open { background: light-dark(#dbeafe, #172554); color: light-dark(#1d4ed8, #93c5fd); }
+.pill-relampago { background: light-dark(#ffedd5, #431407); color: light-dark(#c2410c, #fdba74); }
+.pill-selectivo { background: light-dark(#fee2e2, #3b171b); color: light-dark(#991b1b, #fca5a5); }
 .pill-jal { background: var(--gold-soft); color: var(--gold); }
 .pill-mx { background: var(--surface-alt); color: var(--muted); }
 .pill-cat { background: var(--ok-soft); color: var(--ok); }
