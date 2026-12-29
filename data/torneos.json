@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-29T09:16:21.844Z",
+  "updatedAt": "2026-12-29T09:22:00.216Z",
   "focus": "Voleibol Varonil · Jalisco y México (Prioridad 2008 y menores)",
   "stats": {
-    "total": 25,
+    "total": 27,
     "jalisco": 13,
     "sub2008": 3,
     "juvenil": 5,
-    "libre": 17,
+    "libre": 19,
     "newFoundThisRun": 23
   },
   "monitoredSources": [
@@ -64,12 +64,12 @@
     },
     {
       "query": "copa voleibol varonil Mexico inscripcion 2026 OR 2027",
-      "rss": 4,
+      "rss": 5,
       "web": 0
     },
     {
       "query": "site:instagram.com convocatoria torneo voleibol Jalisco OR Mexico varonil",
-      "rss": 5,
+      "rss": 4,
       "web": 0
     },
     {
@@ -421,6 +421,27 @@
       "publishedAt": "2026-09-22"
     },
     {
+      "id": "copa-colima-2026-gran-fogueo-rum-12rmpck",
+      "title": "¡COPA COLIMA 2026! 🤩🤩 GRAN FOGUEO RUMBO a CONADE 2027 VOLEIBOL NACIONAL (SALA) 30-31 Oct y 01 Nov Los esperamos!! 😃👍🏻🏐🏐🏐 Convocatoria y Mayores Informes",
+      "category": "libre",
+      "categoryLabel": "Libre / Abierta",
+      "branch": "Varonil",
+      "region": "México",
+      "isJalisco": false,
+      "location": "México",
+      "eventDate": "Ver fechas en enlace",
+      "deadline": "Ver fecha límite en convocatoria",
+      "cost": "Consultar en convocatoria",
+      "prizes": "Ver convocatoria completa",
+      "requirements": "¡COPA COLIMA 2026! 🤩🤩 GRAN FOGUEO RUMBO a CONADE 2027 VOLEIBOL NACIONAL (SALA) 30-31 Oct y 01 Nov Los esperamos!! 😃👍🏻🏐🏐🏐 Convocatoria y Mayores Informes con: LEF Gabriel Larios WhatsApp 3121192978 Cierre de inscripciones 20 &nbsp;&nbsp; Instagram",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5RQnpIa1o0Z0locW04NHozcGdNRUFCaEtYT0JsNEl0SjhCYVB3Z1IyRG94eGFjeHlDQnZzaFBrUkRMVktteF8tOTI2Wm0yLWltakE?oc=5",
+      "registrationUrl": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5RQnpIa1o0Z0locW04NHozcGdNRUFCaEtYT0JsNEl0SjhCYVB3Z1IyRG94eGFjeHlDQnZzaFBrUkRMVktteF8tOTI2Wm0yLWltakE?oc=5",
+      "source": "Instagram",
+      "sourceType": "instagram",
+      "verified": false,
+      "publishedAt": "2026-09-17"
+    },
+    {
       "id": "aguascalientes-albergara-la-10-c-s64ksn",
       "title": "Aguascalientes albergará la 10° Copa Nacional de Voleibol EUGA - El Heraldo de Aguascalientes",
       "category": "libre",
@@ -545,6 +566,27 @@
       "sourceType": "youtube",
       "verified": false,
       "publishedAt": "2026-04-22"
+    },
+    {
+      "id": "copa-libertadores-de-voleibol-20-97nuxh",
+      "title": "Copa Libertadores de Voleibol 2026: más de 100 equipos se enfrentarán en las instalaciones de la Fenapo - El Sol de México",
+      "category": "libre",
+      "categoryLabel": "Libre / Abierta",
+      "branch": "Varonil",
+      "region": "México",
+      "isJalisco": false,
+      "location": "México",
+      "eventDate": "Ver fechas en enlace",
+      "deadline": "Ver fecha límite en convocatoria",
+      "cost": "Consultar en convocatoria",
+      "prizes": "Ver convocatoria completa",
+      "requirements": "Copa Libertadores de Voleibol 2026: más de 100 equipos se enfrentarán en las instalaciones de la Fenapo &nbsp;&nbsp; El Sol de México",
+      "url": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxOMG5jekJDUE9YYVdVT1I2Sk81bXVSWmtRUUczQnhVWlpBcXNYamUxcDdQQm9YSlpJdERrWGM0dG9ZUUFsZWE5NlZUWGxaZGhGX1A3ZEk3bmFVTGR4ZWZpclZObXFpLVpmZUpSVmJJelRKWGhweklnazlUTHluQVY5d250OEtlYjAwdmtNS2RqMGxDenZGRXZtZXZMSHV3R0cyRlJPZEFReW5rUHVoc1N1WjdGWGdydzFKZmdCZTlrQS1qTUw0YjRld3Y5RGp1Vm9WdjU1bHpEeTIxT3hxVF9tUTFCRXJxTWNxMUE?oc=5",
+      "registrationUrl": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxOMG5jekJDUE9YYVdVT1I2Sk81bXVSWmtRUUczQnhVWlpBcXNYamUxcDdQQm9YSlpJdERrWGM0dG9ZUUFsZWE5NlZUWGxaZGhGX1A3ZEk3bmFVTGR4ZWZpclZObXFpLVpmZUpSVmJJelRKWGhweklnazlUTHluQVY5d250OEtlYjAwdmtNS2RqMGxDenZGRXZtZXZMSHV3R0cyRlJPZEFReW5rUHVoc1N1WjdGWGdydzFKZmdCZTlrQS1qTUw0YjRld3Y5RGp1Vm9WdjU1bHpEeTIxT3hxVF9tUTFCRXJxTWNxMUE?oc=5",
+      "source": "El Sol de México",
+      "sourceType": "web",
+      "verified": false,
+      "publishedAt": "2026-04-10"
     },
     {
       "id": "juegas-voleibol-preparate-partic-1h04ltw",
