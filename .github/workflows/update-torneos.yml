@@ -1,0 +1,37 @@
+name: Actualizar Convocatorias de Voleibol
+
+on:
+  schedule:
+    # Corre automáticamente cada 6 horas en segundo plano (gratis en GitHub)
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-torneos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Buscar convocatorias nuevas en Jalisco y México
+        run: node scripts/fetch-torneos.mjs
+
+      - name: Guardar cambios si hubo convocatorias nuevas
+        run: |
+          git config user.name "VoleyRadar Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/torneos.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Actualización automática de convocatorias de voleibol"
+            git push
+          else
+            echo "Sin cambios nuevos en esta corrida."
+          fi
